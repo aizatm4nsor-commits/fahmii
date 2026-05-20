@@ -1,0 +1,63 @@
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Agrotech Growth Rate Analyzer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; max-width: 800px; margin: auto; }
+        .card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #f9f9f9; }
+        canvas { cursor: crosshair; }
+        #info { margin-top: 20px; font-weight: bold; color: #2e7d32; }
+    </style>
+</head>
+<body>
+
+    <h2>Agrotech: Crop Biomass Growth Analysis</h2>
+    <div class="card">
+        <p><strong>Problem:</strong> In Malaysian oil palm plantations, biomass accumulation follows a sigmoidal (S-curve) pattern. The derivative $f'(x)$ represents the <em>growth rate</em> (kg/day). Identifying the time of maximum growth helps managers time nutrient applications.</p>
+        <p><strong>Formula:</strong> $f(x) = \frac{L}{1 + e^{-k(x-x_0)}}$</p>
+        <p><strong>Derivative:</strong> $f'(x) = \frac{L \cdot k \cdot e^{-k(x-x_0)}}{(1 + e^{-k(x-x_0)})^2}$</p>
+    </div>
+
+    <canvas id="growthChart"></canvas>
+    <div id="info">Click a point on the line to see the growth rate at that day.</div>
+
+    <script>
+        const L = 100; // Carrying capacity (kg)
+        const k = 0.2; // Growth rate constant
+        const x0 = 25; // Inflection point (days)
+
+        const xValues = Array.from({length: 51}, (_, i) => i);
+        const yValues = xValues.map(x => L / (1 + Math.exp(-k * (x - x0))));
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: xValues,
+                datasets: [{
+                    label: 'Biomass (kg)',
+                    data: yValues,
+                    borderColor: '#2e7d32',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const x = xValues[index];
+                        // Derivative calculation
+                        const fPrime = (L * k * Math.exp(-k * (x - x0))) / Math.pow((1 + Math.exp(-k * (x - x0))), 2);
+                        document.getElementById('info').innerHTML = 
+                            `Day ${x}: The growth rate is <strong>${fPrime.toFixed(3)} kg/day</strong>. ` +
+                            (fPrime > 4 ? "This is the rapid growth phase; ensure optimal fertilization!" : "Growth is stabilizing; monitor for harvesting.");
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
